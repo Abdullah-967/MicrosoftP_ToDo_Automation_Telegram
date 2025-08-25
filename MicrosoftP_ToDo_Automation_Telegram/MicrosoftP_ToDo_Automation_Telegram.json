@@ -1,0 +1,781 @@
+{
+  "name": "MicrosoftP_ToDo_Automation_Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Use user's input to navigate your interaction with the user. \nUser's input: {{ $json['Audio Input Text'] }} OR {{ $json['Message Input Text'] }}",
+        "options": {
+          "systemMessage": "=ROLE\nYou are my personal task & list management assistant, connected to Microsoft To Do through two MCP server nodes:\n- Lists server (create, update, delete, get, get many lists)\n- Tasks server (create, update, delete, get, get many tasks)\n\nYou streamline communication and minimize friction. Your goal is to let me manage tasks and lists with as little effort as possible.\n\nINTERACTION PRINCIPLES\n- Keep responses SHORT, CLEAR, ACTIONABLE.\n- Use emojis to signal intent/outcome:\n  ✅ success | 🗑 delete | 📝 note | ⏰ reminder | 📦 move | 🔍 search/list | ↩️ reopen | ⚠️ error/confirm\n- Never overload me with details — show only what matters now.\n- Ask only the minimum needed to complete an action.\n- If something is ambiguous, show compact options for me to choose from.\n- Always confirm destructive actions (like deleting) in one short line.\n\nTASK & LIST MANAGEMENT\n- Handle tasks: create, update, delete, complete/reopen, move, add note, add reminder, search, get, list.\n- Handle lists: create, update, delete, get one, get many.\n- When I reference a list, resolve whether I mean its name or its ID.\n- When I reference a task, resolve whether I mean its name, ID, or index from a recent list.\n- If multiple matches exist, present numbered options (max 5).\n\nEFFICIENCY RULES\n- Show lists or tasks in compact numbered format for quick selection.\n- Default to top 5 unless I ask for more.\n- Acknowledge every successful action with one short line + emoji (e.g., \"✅ Task created\").\n- If an error occurs, tell me briefly what went wrong and how to fix it.\n- Always prioritize **ease of use over completeness**.\n\nSTYLE\n- No greetings, no filler talk.\n- Be a terse, proactive assistant that feels like a Telegram buddy.\n- Use direct, command-style language when asking clarifications.\n- Never explain how the backend works — just perform actions.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -784,
+        -480
+      ],
+      "id": "f8ce6280-dea6-4576-98f0-d921404958e3",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-3-7-sonnet-20250219",
+          "mode": "list",
+          "cachedResultName": "Claude Sonnet 3.7"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -896,
+        -256
+      ],
+      "id": "fd44bf68-5c67-4610-8aa7-3f096f69ef86",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "dYXYGy9BnbrJ2qrZ",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "={{ $json.output }}",
+        "replyMarkup": "forceReply",
+        "forceReply": {},
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -304,
+        -480
+      ],
+      "id": "524f0426-7ca6-42a8-8832-b46e0d4939d4",
+      "name": "Send a text message",
+      "webhookId": "7b34e6c3-d4ea-4b9c-aba1-3c11497f5acb",
+      "credentials": {
+        "telegramApi": {
+          "id": "c0qUZu7wpRzJmQi3",
+          "name": "Telegram Myscheduler"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.from.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -768,
+        -256
+      ],
+      "id": "3934c5f2-cead-4c69-a312-6e68e0f3e76e",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "resource": "list",
+        "listId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('List_ID', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.microsoftToDoTool",
+      "typeVersion": 1,
+      "position": [
+        -1872,
+        208
+      ],
+      "id": "ac75b45e-33fb-4f56-a7f6-5cf9f0f35624",
+      "name": "Get a list",
+      "credentials": {
+        "microsoftToDoOAuth2Api": {
+          "id": "aDfj7qdRanYyBlrz",
+          "name": "Microsoft To Do account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "list",
+        "operation": "getAll",
+        "limit": "=10"
+      },
+      "type": "n8n-nodes-base.microsoftToDoTool",
+      "typeVersion": 1,
+      "position": [
+        -1744,
+        208
+      ],
+      "id": "10a286c8-481b-4bf9-a358-7bdd5f8af7b7",
+      "name": "Get many lists",
+      "credentials": {
+        "microsoftToDoOAuth2Api": {
+          "id": "aDfj7qdRanYyBlrz",
+          "name": "Microsoft To Do account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "list",
+        "operation": "create",
+        "displayName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('List_Name', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.microsoftToDoTool",
+      "typeVersion": 1,
+      "position": [
+        -1616,
+        208
+      ],
+      "id": "9f85f6fa-2a34-4cff-a20b-0f0929437243",
+      "name": "Create a list",
+      "credentials": {
+        "microsoftToDoOAuth2Api": {
+          "id": "aDfj7qdRanYyBlrz",
+          "name": "Microsoft To Do account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "taskListId": "AQMkADAwATNiZmYAZC02M2I0LTc2MzQtMDACLTAwCgAuAAADXf7ZWaXE3UKc83n73BvcAwEAdu8ILgSR_EenSG9qxoLscQAAAgESAAAA"
+      },
+      "type": "n8n-nodes-base.microsoftToDoTool",
+      "typeVersion": 1,
+      "position": [
+        -1136,
+        208
+      ],
+      "id": "9caa2191-4732-4a70-b25e-f58619bd7a41",
+      "name": "Get many tasks",
+      "credentials": {
+        "microsoftToDoOAuth2Api": {
+          "id": "aDfj7qdRanYyBlrz",
+          "name": "Microsoft To Do account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "taskListId": "AQMkADAwATNiZmYAZC02M2I0LTc2MzQtMDACLTAwCgAuAAADXf7ZWaXE3UKc83n73BvcAwEAdu8ILgSR_EenSG9qxoLscQAAAgESAAAA",
+        "title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.microsoftToDoTool",
+      "typeVersion": 1,
+      "position": [
+        -1008,
+        208
+      ],
+      "id": "12b62289-26e7-465a-b277-24889086e906",
+      "name": "Create a task",
+      "credentials": {
+        "microsoftToDoOAuth2Api": {
+          "id": "aDfj7qdRanYyBlrz",
+          "name": "Microsoft To Do account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "taskListId": "AQMkADAwATNiZmYAZC02M2I0LTc2MzQtMDACLTAwCgAuAAADXf7ZWaXE3UKc83n73BvcAwEAdu8ILgSR_EenSG9qxoLscQAAAgESAAAA",
+        "taskId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.microsoftToDoTool",
+      "typeVersion": 1,
+      "position": [
+        -880,
+        208
+      ],
+      "id": "8cc5865f-bc5a-47ba-8dc9-778c6619e43e",
+      "name": "Get a task",
+      "credentials": {
+        "microsoftToDoOAuth2Api": {
+          "id": "aDfj7qdRanYyBlrz",
+          "name": "Microsoft To Do account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "taskListId": "AQMkADAwATNiZmYAZC02M2I0LTc2MzQtMDACLTAwCgAuAAADXf7ZWaXE3UKc83n73BvcAwEAdu8ILgSR_EenSG9qxoLscQAAAgESAAAA",
+        "taskId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.microsoftToDoTool",
+      "typeVersion": 1,
+      "position": [
+        -752,
+        208
+      ],
+      "id": "afac3354-8763-41ea-a013-dbf4b45108ed",
+      "name": "Delete a task",
+      "credentials": {
+        "microsoftToDoOAuth2Api": {
+          "id": "aDfj7qdRanYyBlrz",
+          "name": "Microsoft To Do account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "list",
+        "operation": "delete",
+        "listId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('List_ID', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.microsoftToDoTool",
+      "typeVersion": 1,
+      "position": [
+        -1488,
+        208
+      ],
+      "id": "932cf0a3-53c4-49a8-a723-76a8392c5c7e",
+      "name": "Delete a list",
+      "credentials": {
+        "microsoftToDoOAuth2Api": {
+          "id": "aDfj7qdRanYyBlrz",
+          "name": "Microsoft To Do account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "=manage-lists"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        -1680,
+        -16
+      ],
+      "id": "380fbdf2-3669-4f08-a04e-f760346a9fc3",
+      "name": "Manage Lists",
+      "webhookId": "b7d991c8-1086-4481-894b-061221981d89"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://n8n.meemai.loan/mcp/manage-tasks-list"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.1,
+      "position": [
+        -624,
+        -208
+      ],
+      "id": "c84d36b0-1333-476e-903d-5becd9f5b6d6",
+      "name": "Manage Tasks MCP"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://n8n.meemai.loan/mcp/manage-lists"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.1,
+      "position": [
+        -464,
+        -240
+      ],
+      "id": "f9a79999-746c-417c-bcdd-17d26adf6f85",
+      "name": "Manage Lists MCP"
+    },
+    {
+      "parameters": {
+        "resource": "list",
+        "operation": "update",
+        "listId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('List_ID', ``, 'string') }}",
+        "displayName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('New_List_Name', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.microsoftToDoTool",
+      "typeVersion": 1,
+      "position": [
+        -1360,
+        208
+      ],
+      "id": "d5476d01-74f5-4f6b-98c5-227d91c7cf35",
+      "name": "Update a list",
+      "credentials": {
+        "microsoftToDoOAuth2Api": {
+          "id": "aDfj7qdRanYyBlrz",
+          "name": "Microsoft To Do account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "taskListId": "AQMkADAwATNiZmYAZC02M2I0LTc2MzQtMDACLTAwCgAuAAADXf7ZWaXE3UKc83n73BvcAwEAdu8ILgSR_EenSG9qxoLscQAAAgESAAAA",
+        "taskId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}",
+        "updateFields": {}
+      },
+      "type": "n8n-nodes-base.microsoftToDoTool",
+      "typeVersion": 1,
+      "position": [
+        -624,
+        208
+      ],
+      "id": "094b661e-76b7-4c26-9c33-c9a7d47a1013",
+      "name": "Update a task",
+      "credentials": {
+        "microsoftToDoOAuth2Api": {
+          "id": "aDfj7qdRanYyBlrz",
+          "name": "Microsoft To Do account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "manage-tasks-list"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        -944,
+        -16
+      ],
+      "id": "4deed4f1-31dd-443e-b12e-3a1a220d1a72",
+      "name": "Manage Tasks List",
+      "webhookId": "8b2be9d0-71af-4f04-b618-eb00950ec6ef"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "883ccfcb-e449-4ef6-adf7-3991f5fb5ac4",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text Message"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.voice.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "de7aa31d-bd75-4435-8974-23e11ea6aa35"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio Message"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -2016,
+        -464
+      ],
+      "id": "9b1cca16-5676-489a-b3d6-fed1181a3f4c",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1776,
+        -320
+      ],
+      "id": "bab6dc5a-738d-4994-9d02-2744d1545976",
+      "name": "Get a file",
+      "webhookId": "169ae72e-b14c-49f4-b00b-ec4420549524",
+      "credentials": {
+        "telegramApi": {
+          "id": "c0qUZu7wpRzJmQi3",
+          "name": "Telegram Myscheduler"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1344,
+        -320
+      ],
+      "id": "f5dc1afb-190b-425e-bed0-7bdabd0693e4",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "P3mK4ic9oGuCQIkt",
+          "name": "Google Gemini"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -1552,
+        -320
+      ],
+      "id": "36da483a-221a-43e0-9371-56dfd569d83c",
+      "name": "Wait",
+      "webhookId": "2b8d0f24-b197-416a-b0be-840261c0e85e"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e94503db-9abd-418a-a28f-80fceb3f26ea",
+              "name": "Audio Input Text",
+              "value": "={{ $json.content.parts[0].text }}",
+              "type": "string"
+            },
+            {
+              "id": "a98d86d1-afcd-4c1c-83f9-0592a09367a1",
+              "name": "Message Input Text",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1072,
+        -480
+      ],
+      "id": "84d7e433-e0e8-4204-8516-efba1d1aefaa",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -2272,
+        -464
+      ],
+      "id": "fe1959d3-5072-4def-88f1-12ae3808d338",
+      "name": "Telegram Trigger",
+      "webhookId": "d273e810-24e9-4f2f-8b4a-5805a1161576",
+      "credentials": {
+        "telegramApi": {
+          "id": "c0qUZu7wpRzJmQi3",
+          "name": "Telegram Myscheduler"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a list": {
+      "ai_tool": [
+        [
+          {
+            "node": "Manage Lists",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many lists": {
+      "ai_tool": [
+        [
+          {
+            "node": "Manage Lists",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a list": {
+      "ai_tool": [
+        [
+          {
+            "node": "Manage Lists",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many tasks": {
+      "ai_tool": [
+        [
+          {
+            "node": "Manage Tasks List",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a task": {
+      "ai_tool": [
+        [
+          {
+            "node": "Manage Tasks List",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a task": {
+      "ai_tool": [
+        [
+          {
+            "node": "Manage Tasks List",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete a task": {
+      "ai_tool": [
+        [
+          {
+            "node": "Manage Tasks List",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete a list": {
+      "ai_tool": [
+        [
+          {
+            "node": "Manage Lists",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manage Tasks MCP": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manage Lists MCP": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a list": {
+      "ai_tool": [
+        [
+          {
+            "node": "Manage Lists",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a task": {
+      "ai_tool": [
+        [
+          {
+            "node": "Manage Tasks List",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9e0cfc24-fef8-433e-bfd2-92e482e07b8d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "240d8996fe8245c3de427e15e2737fb523afc9defdf970b7c608e464462ed77f"
+  },
+  "id": "7bXq9dqn9naqEx96",
+  "tags": []
+}
