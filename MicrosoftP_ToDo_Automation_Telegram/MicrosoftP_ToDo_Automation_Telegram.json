@@ -38,7 +38,7 @@
       "name": "Anthropic Chat Model",
       "credentials": {
         "anthropicApi": {
-          "id": "dYXYGy9BnbrJ2qrZ",
+          "id": "YOUR_ANTHROPIC_CREDENTIAL_ID",
           "name": "Anthropic account"
         }
       }
@@ -62,8 +62,8 @@
       "webhookId": "7b34e6c3-d4ea-4b9c-aba1-3c11497f5acb",
       "credentials": {
         "telegramApi": {
-          "id": "c0qUZu7wpRzJmQi3",
-          "name": "Telegram Myscheduler"
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot"
         }
       }
     },
@@ -96,7 +96,7 @@
       "name": "Get a list",
       "credentials": {
         "microsoftToDoOAuth2Api": {
-          "id": "aDfj7qdRanYyBlrz",
+          "id": "YOUR_MICROSOFT_TODO_CREDENTIAL_ID",
           "name": "Microsoft To Do account"
         }
       }
@@ -117,7 +117,7 @@
       "name": "Get many lists",
       "credentials": {
         "microsoftToDoOAuth2Api": {
-          "id": "aDfj7qdRanYyBlrz",
+          "id": "YOUR_MICROSOFT_TODO_CREDENTIAL_ID",
           "name": "Microsoft To Do account"
         }
       }
@@ -138,7 +138,7 @@
       "name": "Create a list",
       "credentials": {
         "microsoftToDoOAuth2Api": {
-          "id": "aDfj7qdRanYyBlrz",
+          "id": "YOUR_MICROSOFT_TODO_CREDENTIAL_ID",
           "name": "Microsoft To Do account"
         }
       }
@@ -146,7 +146,7 @@
     {
       "parameters": {
         "operation": "getAll",
-        "taskListId": "AQMkADAwATNiZmYAZC02M2I0LTc2MzQtMDACLTAwCgAuAAADXf7ZWaXE3UKc83n73BvcAwEAdu8ILgSR_EenSG9qxoLscQAAAgESAAAA"
+        "taskListId": "YOUR_DEFAULT_TASK_LIST_ID"
       },
       "type": "n8n-nodes-base.microsoftToDoTool",
       "typeVersion": 1,
@@ -158,7 +158,7 @@
       "name": "Get many tasks",
       "credentials": {
         "microsoftToDoOAuth2Api": {
-          "id": "aDfj7qdRanYyBlrz",
+          "id": "YOUR_MICROSOFT_TODO_CREDENTIAL_ID",
           "name": "Microsoft To Do account"
         }
       }
@@ -166,7 +166,7 @@
     {
       "parameters": {
         "operation": "create",
-        "taskListId": "AQMkADAwATNiZmYAZC02M2I0LTc2MzQtMDACLTAwCgAuAAADXf7ZWaXE3UKc83n73BvcAwEAdu8ILgSR_EenSG9qxoLscQAAAgESAAAA",
+        "taskListId": "YOUR_DEFAULT_TASK_LIST_ID",
         "title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
         "additionalFields": {}
       },
@@ -180,14 +180,14 @@
       "name": "Create a task",
       "credentials": {
         "microsoftToDoOAuth2Api": {
-          "id": "aDfj7qdRanYyBlrz",
+          "id": "YOUR_MICROSOFT_TODO_CREDENTIAL_ID",
           "name": "Microsoft To Do account"
         }
       }
     },
     {
       "parameters": {
-        "taskListId": "AQMkADAwATNiZmYAZC02M2I0LTc2MzQtMDACLTAwCgAuAAADXf7ZWaXE3UKc83n73BvcAwEAdu8ILgSR_EenSG9qxoLscQAAAgESAAAA",
+        "taskListId": "YOUR_DEFAULT_TASK_LIST_ID",
         "taskId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}"
       },
       "type": "n8n-nodes-base.microsoftToDoTool",
@@ -200,7 +200,7 @@
       "name": "Get a task",
       "credentials": {
         "microsoftToDoOAuth2Api": {
-          "id": "aDfj7qdRanYyBlrz",
+          "id": "YOUR_MICROSOFT_TODO_CREDENTIAL_ID",
           "name": "Microsoft To Do account"
         }
       }
@@ -208,7 +208,7 @@
     {
       "parameters": {
         "operation": "delete",
-        "taskListId": "AQMkADAwATNiZmYAZC02M2I0LTc2MzQtMDACLTAwCgAuAAADXf7ZWaXE3UKc83n73BvcAwEAdu8ILgSR_EenSG9qxoLscQAAAgESAAAA",
+        "taskListId": "YOUR_DEFAULT_TASK_LIST_ID",
         "taskId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}"
       },
       "type": "n8n-nodes-base.microsoftToDoTool",
@@ -221,7 +221,7 @@
       "name": "Delete a task",
       "credentials": {
         "microsoftToDoOAuth2Api": {
-          "id": "aDfj7qdRanYyBlrz",
+          "id": "YOUR_MICROSOFT_TODO_CREDENTIAL_ID",
           "name": "Microsoft To Do account"
         }
       }
@@ -242,7 +242,7 @@
       "name": "Delete a list",
       "credentials": {
         "microsoftToDoOAuth2Api": {
-          "id": "aDfj7qdRanYyBlrz",
+          "id": "YOUR_MICROSOFT_TODO_CREDENTIAL_ID",
           "name": "Microsoft To Do account"
         }
       }
@@ -263,7 +263,7 @@
     },
     {
       "parameters": {
-        "endpointUrl": "https://n8n.meemai.loan/mcp/manage-tasks-list"
+        "endpointUrl": "YOUR_N8N_INSTANCE_URL/mcp/manage-tasks-list"
       },
       "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
       "typeVersion": 1.1,
@@ -276,7 +276,7 @@
     },
     {
       "parameters": {
-        "endpointUrl": "https://n8n.meemai.loan/mcp/manage-lists"
+        "endpointUrl": "YOUR_N8N_INSTANCE_URL/mcp/manage-lists"
       },
       "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
       "typeVersion": 1.1,
@@ -304,7 +304,7 @@
       "name": "Update a list",
       "credentials": {
         "microsoftToDoOAuth2Api": {
-          "id": "aDfj7qdRanYyBlrz",
+          "id": "YOUR_MICROSOFT_TODO_CREDENTIAL_ID",
           "name": "Microsoft To Do account"
         }
       }
@@ -312,7 +312,7 @@
     {
       "parameters": {
         "operation": "update",
-        "taskListId": "AQMkADAwATNiZmYAZC02M2I0LTc2MzQtMDACLTAwCgAuAAADXf7ZWaXE3UKc83n73BvcAwEAdu8ILgSR_EenSG9qxoLscQAAAgESAAAA",
+        "taskListId": "YOUR_DEFAULT_TASK_LIST_ID",
         "taskId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}",
         "updateFields": {}
       },
@@ -326,7 +326,7 @@
       "name": "Update a task",
       "credentials": {
         "microsoftToDoOAuth2Api": {
-          "id": "aDfj7qdRanYyBlrz",
+          "id": "YOUR_MICROSOFT_TODO_CREDENTIAL_ID",
           "name": "Microsoft To Do account"
         }
       }
@@ -429,8 +429,8 @@
       "webhookId": "169ae72e-b14c-49f4-b00b-ec4420549524",
       "credentials": {
         "telegramApi": {
-          "id": "c0qUZu7wpRzJmQi3",
-          "name": "Telegram Myscheduler"
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot"
         }
       }
     },
@@ -456,7 +456,7 @@
       "name": "Transcribe a recording",
       "credentials": {
         "googlePalmApi": {
-          "id": "P3mK4ic9oGuCQIkt",
+          "id": "YOUR_GOOGLE_GEMINI_CREDENTIAL_ID",
           "name": "Google Gemini"
         }
       }
@@ -520,8 +520,8 @@
       "webhookId": "d273e810-24e9-4f2f-8b4a-5805a1161576",
       "credentials": {
         "telegramApi": {
-          "id": "c0qUZu7wpRzJmQi3",
-          "name": "Telegram Myscheduler"
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot"
         }
       }
     }

@@ -50,20 +50,28 @@ Before setting up this workflow, ensure you have:
 1. Message [@BotFather](https://t.me/botfather) on Telegram
 2. Create new bot: `/newbot`
 3. Choose name and username
-4. Save the bot token provided
+4. **🔐 SECURE THE TOKEN**: Save the bot token provided securely
+5. **⚠️ NEVER** commit the bot token to version control
+6. Consider setting bot privacy mode with `/setprivacy`
 
 #### Anthropic API Setup
 1. Create account at [Anthropic Console](https://console.anthropic.com/)
 2. Generate API key from dashboard
-3. Ensure you have Claude access and credits
+3. **🔐 SECURE THE KEY**: Store API key securely
+4. Set up usage limits and monitoring
+5. Ensure you have Claude access and sufficient credits
 
 #### Google Gemini API Setup
 1. Visit [Google AI Studio](https://aistudio.google.com/)
 2. Create new project or use existing
 3. Generate API key
-4. Enable necessary quotas for audio transcription
+4. **🔐 SECURE THE KEY**: Store API key securely
+5. Enable necessary quotas for audio transcription
+6. Set up usage monitoring and alerts
 
 ### 2. n8n Credentials Configuration
+
+⚠️ **SECURITY NOTE**: Never commit actual API keys or credentials to version control. Use environment variables or secure credential storage.
 
 In your n8n instance, create the following credentials:
 
@@ -74,18 +82,22 @@ In your n8n instance, create the following credentials:
 - **Authorization URL**: `https://login.microsoftonline.com/common/oauth2/v2.0/authorize`
 - **Access Token URL**: `https://login.microsoftonline.com/common/oauth2/v2.0/token`
 - **Scope**: `https://graph.microsoft.com/Tasks.ReadWrite offline_access`
+- **⚠️ Note**: After creating this credential, copy the credential ID and replace `YOUR_MICROSOFT_TODO_CREDENTIAL_ID` in all workflow nodes.
 
 #### Telegram API
-- **Name**: `Telegram Myscheduler`
+- **Name**: `Telegram Bot`
 - **Access Token**: Your bot token from BotFather
+- **⚠️ Note**: After creating this credential, copy the credential ID and replace `YOUR_TELEGRAM_CREDENTIAL_ID` in all workflow nodes.
 
 #### Anthropic API
 - **Name**: `Anthropic account`
 - **API Key**: Your Anthropic API key
+- **⚠️ Note**: After creating this credential, copy the credential ID and replace `YOUR_ANTHROPIC_CREDENTIAL_ID` in the AI Agent node.
 
 #### Google Gemini API
 - **Name**: `Google Gemini`
 - **API Key**: Your Google AI Studio API key
+- **⚠️ Note**: After creating this credential, copy the credential ID and replace `YOUR_GOOGLE_GEMINI_CREDENTIAL_ID` in the Transcribe node.
 
 ### 3. Import and Configure Workflow
 
@@ -98,17 +110,23 @@ In your n8n instance, create the following credentials:
    - Open each node and select your configured credentials
    - Ensure all credential references match your setup
 
-3. **Configure Webhook URLs**:
-   - Update MCP server URLs in "Manage Lists MCP" and "Manage Tasks MCP" nodes:
-     - Replace `https://n8n.meemai.loan/mcp/` with your n8n instance URL
-   - Set Telegram webhook:
-     - Go to `https://api.telegram.org/bot<YOUR_BOT_TOKEN>/setWebhook`
-     - Set URL to your n8n Telegram Trigger webhook URL
-
-4. **Update Task List ID**:
-   - In Microsoft TO DO, create a default list or use existing
-   - Get the list ID and update it in all task-related nodes
-   - Current workflow uses: `AQMkADAwATNiZmYAZC02M2I0LTc2MzQtMDACLTAwCgAuAAADXf7ZWaXE3UKc83n73BvcAwEAdu8ILgSR_EenSG9qxoLscQAAAgESAAAA`
+3. **Configure URLs and IDs**:
+   
+   **🔧 Update MCP Server URLs:**
+   - In "Manage Lists MCP" and "Manage Tasks MCP" nodes:
+   - Replace `YOUR_N8N_INSTANCE_URL` with your actual n8n instance URL
+   - Example: `https://your-domain.com/mcp/manage-tasks-list`
+   
+   **📱 Set Telegram Webhook:**
+   - Go to `https://api.telegram.org/bot<YOUR_BOT_TOKEN>/setWebhook`
+   - Set URL to your n8n Telegram Trigger webhook URL
+   - Example: `https://your-n8n-instance.com/webhook/telegram-trigger-id`
+   
+   **📋 Update Task List ID:**
+   - In Microsoft TO DO, create a default list or note an existing list ID
+   - Replace `YOUR_DEFAULT_TASK_LIST_ID` in all task-related nodes with your actual list ID
+   - To get list ID: Use Microsoft Graph Explorer or the "Get many lists" node first
+   - ⚠️ **IMPORTANT**: Never commit your actual list ID to version control
 
 ### 4. Test Setup
 
@@ -248,6 +266,40 @@ Feel free to:
 - Submit improvements
 - Share usage examples
 
+## 🔒 Security Best Practices
+
+**🚨 CRITICAL SECURITY REMINDERS:**
+
+1. **Credential Management**:
+   - Never commit API keys, tokens, or credential IDs to version control
+   - Use environment variables for sensitive configuration
+   - Regularly rotate API keys and tokens
+   - Monitor credential usage for suspicious activity
+
+2. **Access Control**:
+   - Implement user authentication for multi-user setups
+   - Use webhook authentication where possible
+   - Limit API permissions to minimum required scope
+   - Monitor and log all API calls
+
+3. **Network Security**:
+   - Use HTTPS for all webhook URLs
+   - Consider IP whitelisting for webhook endpoints
+   - Never expose internal n8n URLs publicly
+   - Use secure connection strings
+
+4. **Data Protection**:
+   - This workflow handles personal task data - ensure compliance with privacy laws
+   - Implement data retention policies
+   - Consider encrypting sensitive data at rest
+   - Audit data access patterns
+
+5. **Monitoring**:
+   - Set up alerts for failed authentications
+   - Monitor for unusual API usage patterns
+   - Log security events for audit purposes
+   - Regularly review access logs
+
 ---
 
-**Note**: This workflow handles personal task data. Ensure your n8n instance and API credentials are properly secured. Never share sensitive credentials or expose webhook URLs publicly.
+**⚠️ DISCLAIMER**: This workflow processes personal task data through multiple third-party APIs. Ensure your n8n instance, API credentials, and webhook endpoints are properly secured. The authors are not responsible for data breaches or security incidents resulting from improper configuration or deployment.
